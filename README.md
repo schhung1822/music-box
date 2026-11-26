@@ -27,6 +27,20 @@ Cùng giao diện và mã với bản web, nhưng chạy trong cửa sổ riêng
 - **Nền động đi vào video:** nền WebGL đang chạy được chép vào từng khung của bản ghi (công tắc *Đưa nền động vào video* ở mục Hiển thị; dùng được cả ở bản web). Tắt công tắc nếu muốn nền tối tĩnh như trước.
 - Bản ghi MP4 dùng bộ mã hóa H.264 phần cứng của máy khi có.
 
+### Cài trên máy khác
+
+Bộ cài dựng sẵn nằm trong repo, ở `installer/`, nên không cần Node hay dựng lại:
+
+```sh
+git clone https://github.com/schhung1822/music-box.git
+```
+
+Mở thư mục `installer/` và chạy `Khoảng Lặng Setup 0.2.1.exe` (Windows 10/11 64-bit). Bộ cài chưa ký số: nếu SmartScreen chặn, bấm *More info* → *Run anyway*. Cài cho riêng người dùng hiện tại nên không cần quyền quản trị.
+
+Khi ra bản mới: chạy `npm run desktop:dist`, chép tệp `Khoảng Lặng Setup <phiên bản>.exe` từ `release/` sang `installer/`, xóa bộ cài cũ ở đó rồi commit. GitHub từ chối tệp trên 100 MB (bộ cài hiện khoảng 96 MB); nếu vượt mức đó thì đính bộ cài vào GitHub Releases thay vì commit.
+
+### Chạy và đóng gói từ mã nguồn
+
 ```sh
 npm run desktop        # dựng bản xuất tĩnh vào desktop-web/ rồi mở cửa sổ Electron
 npm run desktop:start  # mở lại mà không dựng lại
