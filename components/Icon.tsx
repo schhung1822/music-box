@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type IconName = "music" | "headphones" | "arrow" | "help" | "lock" | "video" | "image" | "upload" | "play" | "volume" | "rewind" | "forward" | "lyrics" | "edit" | "sync" | "download" | "close" | "check" | "link" | "sliders" | "expand" | "pause" | "muted" | "disc" | "record" | "stop" | "search" | "backdrop" | "flame" | "waves" | "droplet" | "minus" | "plus" | "up" | "down" | "left" | "right" | "center" | "sweep" | "sparkle" | "skipBack" | "skipForward" | "volumeLow";
+type IconName = "music" | "headphones" | "arrow" | "help" | "lock" | "video" | "image" | "upload" | "play" | "volume" | "rewind" | "forward" | "lyrics" | "edit" | "sync" | "download" | "close" | "check" | "link" | "sliders" | "expand" | "pause" | "muted" | "disc" | "record" | "stop" | "search" | "backdrop" | "flame" | "waves" | "droplet" | "minus" | "plus" | "up" | "down" | "left" | "right" | "center" | "sweep" | "sparkle" | "skipBack" | "skipForward" | "volumeLow" | "phone";
 
 const paths: Record<IconName, ReactNode> = {
   pause: <><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /></>,
@@ -46,6 +46,7 @@ const paths: Record<IconName, ReactNode> = {
   skipForward: <path d="M13 6v12l9-6ZM3 6v12l9-6Z" fill="currentColor" strokeWidth="1.2" />,
   volumeLow: <path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  phone: <><rect x="6.5" y="2.5" width="11" height="19" rx="3" /><path d="M10.5 5.2h3" /></>,
   sliders: <><path d="M4 7h5m4 0h7M4 17h9m4 0h3" /><circle cx="11" cy="7" r="2" /><circle cx="15" cy="17" r="2" /></>,
 };
 

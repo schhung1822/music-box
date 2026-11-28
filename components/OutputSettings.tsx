@@ -10,9 +10,9 @@ type OutputSettingsProps = {
   onChange: (settings: DisplaySettings) => void; onBackgroundChange: (background: BackgroundMode) => void; onCleanView: () => void;
 };
 
-// Nền mặc định là nền tối sẵn có; ba nền còn lại dựng bằng WebGL, lấy từ React Bits.
+// Nền mặc định là nền đen; ba nền còn lại dựng bằng WebGL, lấy từ React Bits.
 const backdrops = [
-  { value: "default", icon: "backdrop", name: "Mặc định", note: "Nền tối, hai vệt sáng rất nhạt" },
+  { value: "default", icon: "backdrop", name: "Mặc định", note: "Nền đen hẳn, không hiệu ứng" },
   { value: "molten", icon: "flame", name: "Kim loại nóng chảy", note: "Sợi sáng uốn quanh con trỏ" },
   { value: "waves", icon: "waves", name: "Sóng gradient", note: "Mặt sóng trôi về phía chân trời" },
   { value: "liquid", icon: "droplet", name: "Ether lỏng", note: "Vệt màu loang như mực trong nước" },
@@ -130,6 +130,10 @@ export function OutputSettings({ variant, sourceMode, settings, background, back
         </div>
         <p className="field-hint mt-3">Mỗi giao diện là một trang riêng. Đổi giao diện sẽ tải lại trang, nên các tệp và lời bạn đã chọn cần chọn lại.</p>
       </fieldset>
+      <div className="settings-divider" />
+      <p className="field-label">Công cụ khác</p>
+      <Link href="/phone" prefetch={false} className="file-button"><Icon name="phone" size={16} /> Quay trang web trong khung iPhone</Link>
+      <p className="field-hint mt-3">Mở một liên kết trong khung iPhone 12 Pro Max và ghi lại trải nghiệm trên di động thành video.</p>
     </section>
   );
 }

@@ -523,6 +523,27 @@ test("A live WebGL backdrop is copied into the recording, cropped to cover, and 
   } finally { env.restore(); }
 });
 
+test("The default recording background is pure black, with no tinted glow, in both aspect ratios", () => {
+  const env = browserFakes();
+  try {
+    const { renderScene } = loadSource("utils/renderScene.ts");
+    const { outputDimensions } = loadSource("types/studio.ts");
+    for (const aspectRatio of ["4:3", "9:16"]) {
+      const [width, height] = outputDimensions[aspectRatio];
+      const ctx = fakeContext({ width, height });
+      const fills = [];
+      const fillRect = ctx.fillRect;
+      ctx.fillRect = (...args) => { fills.push({ args, fill: ctx.fillStyle }); fillRect(...args); };
+      let glows = 0;
+      ctx.createRadialGradient = () => { glows++; return { addColorStop() {} }; };
+      renderScene(ctx, sceneAt(5, { settings: { aspectRatio, visualMode: "video" }, reducedMotion: true }));
+      // Lệnh tô đầu tiên phủ kín khung bằng màu đen hẳn, trước mọi thứ khác.
+      assert.deepEqual(fills[0], { args: [0, 0, width, height], fill: "#000000" }, aspectRatio);
+      assert.equal(glows, 0, `${aspectRatio}: không còn vệt sáng ám màu`);
+    }
+  } finally { env.restore(); }
+});
+
 test("Video offsets move the visible crop, stay inside the frame and fall back to centred for bad values", () => {
   const { clampVideoOffset } = loadSource("utils/media.ts");
   // Video 16:9 lấp đầy khung vuông: chỉ dời ngang được, tối đa (16/9 - 1) / 2 cạnh khung.

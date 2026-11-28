@@ -27,7 +27,7 @@ const mix = (from: number, to: number, amount: number) => from + (to - from) * a
 
 // Màu lấy nguyên từ giao diện (app/globals.css) để bản ghi và trình phát không lệch tông.
 const colors = {
-  background: "#0b0d0c", frame: "#172019", title: "#f5f5f3", artist: "#949d90",
+  background: "#000000", frame: "#172019", title: "#f5f5f3", artist: "#949d90",
   barTrack: "#ffffff20", barFill: "#c5cbbf", timeLabel: "#7f887c",
   playBackground: "#e1e5dc", playIcon: "#172018", icon: "#a4ada0", volumeIcon: "#7f887c",
 };
@@ -82,38 +82,6 @@ export function font(ctx: CanvasRenderingContext2D, family: string, weight: numb
 }
 export function blur(ctx: CanvasRenderingContext2D, radius: number) {
   if ("filter" in ctx) ctx.filter = radius > 0 ? `blur(${Math.round(radius * 100) / 100}px)` : "none";
-}
-
-/** Nền toả sáng của .studio-shell: hai vệt tròn rất nhạt hai bên. */
-function drawBackdrop(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number) {
-  ctx.fillStyle = colors.background;
-  ctx.fillRect(0, 0, width, height);
-  const reach = Math.hypot(width, height);
-  for (const [fx, color, stop] of [[.2, "#243127", .52], [.92, "#28232c", .55]] as [number, string, number][]) {
-    ctx.save();
-    ctx.translate(width * fx, height * .45);
-    ctx.scale(1, height / width);
-    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, reach * stop);
-    glow.addColorStop(0, `${color}30`);
-    glow.addColorStop(1, `${color}00`);
-    ctx.fillStyle = glow;
-    ctx.fillRect(-width * 2, -height * 2, width * 4, height * 4);
-    ctx.restore();
-  }
-}
-
-const backdrops = new WeakMap<CanvasRenderingContext2D, OffscreenCanvas>();
-function drawCachedBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  if (typeof OffscreenCanvas === "undefined") { drawBackdrop(ctx, width, height); return; }
-  let backdrop = backdrops.get(ctx);
-  if (!backdrop || backdrop.width !== ctx.canvas.width || backdrop.height !== ctx.canvas.height) {
-    backdrop = new OffscreenCanvas(ctx.canvas.width, ctx.canvas.height);
-    const backgroundContext = backdrop.getContext("2d", { alpha: false });
-    if (!backgroundContext) { drawBackdrop(ctx, width, height); return; }
-    drawBackdrop(backgroundContext, backdrop.width, backdrop.height);
-    backdrops.set(ctx, backdrop);
-  }
-  ctx.drawImage(backdrop, 0, 0, width, height);
 }
 
 /**
@@ -615,7 +583,9 @@ export function renderScene(ctx: CanvasRenderingContext2D, scene: Scene) {
   ctx.save();
   ctx.scale(ctx.canvas.width / width, ctx.canvas.height / height);
   blur(ctx, 0);
-  drawCachedBackdrop(ctx, width, height);
+  // Nền đen hẳn như .minimal-studio bên CSS; nền động (nếu được đưa vào video) vẽ đè lên trên.
+  ctx.fillStyle = colors.background;
+  ctx.fillRect(0, 0, width, height);
   if (scene.backdrop) drawLiveBackdrop(ctx, scene.backdrop, width, height);
   const metrics = measure(ctx, scene, width, height);
   const { scale, art, artX, playerTop, family } = metrics;

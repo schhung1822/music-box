@@ -35,7 +35,7 @@ Bộ cài dựng sẵn nằm trong repo, ở `installer/`, nên không cần Nod
 git clone https://github.com/schhung1822/music-box.git
 ```
 
-Mở thư mục `installer/` và chạy `Khoảng Lặng Setup 0.2.1.exe` (Windows 10/11 64-bit). Bộ cài chưa ký số: nếu SmartScreen chặn, bấm *More info* → *Run anyway*. Cài cho riêng người dùng hiện tại nên không cần quyền quản trị.
+Mở thư mục `installer/` và chạy `Khoảng Lặng Setup 0.3.0.exe` (Windows 10/11 64-bit). Bộ cài chưa ký số: nếu SmartScreen chặn, bấm *More info* → *Run anyway*. Cài cho riêng người dùng hiện tại nên không cần quyền quản trị.
 
 Khi ra bản mới: chạy `npm run desktop:dist`, chép tệp `Khoảng Lặng Setup <phiên bản>.exe` từ `release/` sang `installer/`, xóa bộ cài cũ ở đó rồi commit. GitHub từ chối tệp trên 100 MB (bộ cài hiện khoảng 96 MB); nếu vượt mức đó thì đính bộ cài vào GitHub Releases thay vì commit.
 
@@ -57,7 +57,7 @@ Ghi chú:
 
 ## Giao diện hiện tại
 
-- Nền gần đen, không bảng điều khiển, thẻ nội dung hoặc thanh bên cố định.
+- Nền đen hẳn (`#000`), không bảng điều khiển, thẻ nội dung hoặc thanh bên cố định.
 - Từ 768px: khung ảnh vuông, tên bài hát, nghệ sĩ và điều khiển ở trái; lời bài hát lớn ở phải.
 - Dưới 768px: ảnh, thông tin và điều khiển, rồi lời bài hát. Vùng lời giới hạn chiều cao để chỉ thấy vài câu quanh câu hiện tại.
 - Câu hiện tại màu trắng, đậm; các câu xa hơn có độ mờ tăng dần. Chọn một câu để xem thử chuyển trạng thái và cuộn về giữa vùng lời.
@@ -79,6 +79,36 @@ Một giao diện thứ hai nằm ở trang riêng http://localhost:3000/card (b
 - Hộp thiết lập của trang này dùng bảng màu xám kính và trắng (khối `.card-dialog` cuối `app/globals.css`) thay cho xanh rêu của trang gốc.
 - Mã: `components/CardPlayer.tsx` (giao diện), `utils/renderCard.ts` (bản vẽ canvas của bản ghi), `utils/cardLayout.ts` (số đo dùng chung cho cả hai, để chữ xuống dòng giống hệt nhau). Sửa kích thước thẻ thì chỉ sửa `cardLayout.ts`.
 
+## Quay trang web trên iPhone (`/phone`)
+
+Trang thứ ba, http://localhost:3000/phone (bản Windows: cùng đường dẫn `/phone`; vào từ *Thiết lập → Hiển thị → Công cụ khác*), không dính tới nhạc: dán một liên kết để mở trang web trong khung **iPhone 12 Pro Max** rồi ghi lại trải nghiệm trên di động thành video. Màn hình đúng số đo của máy: 428 × 926 pt, bo góc 47 pt, tai thỏ, vạch Home; thân máy 470 × 968 pt.
+
+- **Thanh công cụ:** dán liên kết vào ô địa chỉ (dán vào ô trống là mở luôn), có lùi / tiến / tải lại. Thiếu `https://` thì tự thêm; địa chỉ nội bộ như `localhost:3000` dùng `http://`. Chỉ nhận http và https.
+- **Điện thoại:** bật/tắt thanh trạng thái (giờ thật, sóng, Wi-Fi, pin) và thanh địa chỉ Safari; hai thanh này lấy bớt chỗ của trang như trên máy thật (vùng trang 428 × 879, có thanh Safari là 428 × 789). Màu thanh trạng thái tự theo trang (`theme-color`, không có thì màu nền của trang) hoặc chọn Sáng/Tối. Bốn màu máy.
+- **Nền video:** hai kiểu. *Màu* có 17 nền dựng sẵn (một màu và chuyển màu, từ tối tới sáng; thêm bớt ở `phoneBackgrounds` trong `utils/renderPhone.ts`) cùng một ô tùy chọn hai màu (hai màu giống nhau là nền một màu). *Trang web mờ* lấy chính trang đang xem, phóng to cho kín khung rồi làm mờ, nên cuộn trang là nền đổi theo; có hai thanh chỉnh Độ mờ và Độ tối. Ở bản web, trình duyệt chỉ đọc được hình của trang trong lúc ghi nên nền mờ hiện ra khi bấm ghi (trước đó là màu thế chỗ).
+- **Chấm chạm (bản Windows):** trên màn hình điện thoại con trỏ là một chấm tròn như chế độ thiết bị của trình duyệt, lúc nhấn thì co lại và đậm lên. *Dấu chạm trong video* có ba mức: *Theo con trỏ* (chấm đi theo con trỏ suốt lúc rê chuột trên màn hình), *Khi chạm* (chỉ hiện lúc nhấn và vuốt, tan dần khi nhấc tay) và *Tắt*. Bản web không có: con trỏ bên trong trang nhúng thuộc về trang đó, trình duyệt không cho đổi hình, cũng không cho bỏ mũi tên chuột khỏi hình chụp tab.
+- **Khung hình video:** *Dọc 9:16* (1080 × 1920), *Sát khung máy* (1200 × 2320), *Chỉ màn hình* (1284 × 2778, như quay màn hình), *Ngang 16:9* (1920 × 1080). Khung xem thử bên trái vẽ bằng đúng hàm của bản ghi nên thấy sao ghi vậy. MP4 hoặc WebM, 60 khung/giây, tối đa 10 phút (bản ghi nằm trong bộ nhớ).
+
+Hai bản chạy theo hai cách khác nhau:
+
+| | Bản Windows | Bản web (Chrome/Edge) |
+| --- | --- | --- |
+| Nạp trang | Cửa sổ Chromium dựng ẩn, mở được mọi trang | Khung nhúng `<iframe>`; trang cấm nhúng (Facebook, Google, Shopee…) báo từ chối kết nối |
+| Trang thấy gì | iPhone thật: trình duyệt Safari di động, `devicePixelRatio` 3, thao tác chạm | Trình duyệt máy tính trong khung rộng 428 px |
+| Độ nét nguồn | 1284 × 2778, không phụ thuộc màn hình máy tính | Tối đa gấp đôi số điểm ảnh đang hiện (Chromium tự dựng nét hơn trong lúc chụp tab) |
+| Ghi | Không hỏi gì; có tiếng của trang; thu nhỏ cửa sổ vẫn ghi | Hỏi quyền chia sẻ, phải chọn chính tab này; có tiếng nếu để nguyên ô "chia sẻ âm thanh của thẻ" |
+| Thao tác | Kéo chuột là vuốt, lăn chuột là cuộn, gõ phím vào ô đang chọn (cả bộ gõ tiếng Việt và dán); con trỏ là chấm tròn và video có dấu chạm | Chuột và bàn phím như một trang thường; mũi tên chuột lọt vào video |
+| Nền "trang web mờ" | Thấy ngay trong khung xem thử | Chỉ hiện trong lúc ghi |
+
+Ghi chú kỹ thuật:
+
+- Mã: `components/PhoneStudio.tsx` (giao diện), `utils/phoneLayout.ts` (số đo máy, bố cục từng khung hình, chuẩn hoá liên kết), `utils/renderPhone.ts` (vẽ nền, thân máy và các thanh của iOS), `hooks/usePhoneRecorder.ts` (bộ ghi), `utils/frameFeed.ts` (xếp lại khung hình theo mốc thời gian chụp), `utils/phoneCapture.ts` (chụp tab ở bản web), `hooks/useDesktopPhone.ts` + `utils/phoneInput.ts` (bản Windows: luồng hình và chuyển chuột/phím), `desktop/phone.cjs` (cửa sổ dựng ẩn).
+- **Bản Windows:** `desktop/phone.cjs` mở một `BrowserWindow` dựng ẩn (`offscreen`, 3 điểm ảnh mỗi pt) với phiên riêng `persist:phone`, giả lập iPhone qua giao thức gỡ lỗi của Chromium. Trang `/phone` gọi `getDisplayMedia` và tiến trình chính trao thẳng hình lẫn tiếng của cửa sổ đó (`setDisplayMediaRequestHandler` trong `main.cjs`), không hề chia sẻ màn hình. Trang lạ bị tắt camera, vị trí, thông báo, hộp thoại và tải tệp; đăng nhập được giữ cho lần sau.
+- **Bản web:** không đọc được điểm ảnh của khung nhúng khác nguồn, nên bộ ghi xin chụp tab hiện tại rồi cắt đúng vùng trang (Region Capture, Chrome/Edge 104+).
+- **Giữ nhịp 60 khung:** khung hình chụp tới nơi không đều (có lúc dồn hai khung, có lúc hở gần gấp đôi), nên bản ghi không vẽ "khung mới nhất" mà phát lại từ một hàng đợi theo mốc thời gian chụp, chậm 60 ms; tiếng được làm trễ đúng bằng vậy. `captureStream()` cũng không đặt trần khung hình, vì trần 60 làm trình duyệt loại những khung tới sớm hơn 1/60 giây một chút.
+- **Nền "trang web mờ" trong bản ghi:** nền và trang cùng cần một khung hình, mà mỗi lần đưa khung hình video lên GPU tốn hơn 3 ms, nên khung hình được chép một lần (đúng cỡ gốc) vào một canvas phụ rồi vẽ từ đó ra cả nền lẫn trang. Bộ lọc mờ đặt thẳng lên canvas chính: Chromium dựng canvas nhỏ (đã thử tới 540×960) bằng CPU, làm mờ ở cỡ nhỏ rồi phóng lại sẽ buộc nó chép khung hình từ GPU về mỗi nhịp và bản ghi rớt còn cỡ 20 khung/giây. Khung xem thử thì làm mờ bằng CSS trên một thẻ video; số đo hai bên lấy chung từ `pageBackdropGeometry`.
+- **Bộ cài:** trang này có từ bản Windows 0.3.0.
+
 ## Thiết lập
 
 Nút **Thiết lập** mở hộp thoại native có khóa tiêu điểm và hỗ trợ đóng bằng Esc hoặc nhấn ngoài hộp thoại. Các thiết lập không chiếm chỗ trong bố cục chính; đóng hộp thoại hoặc đổi mục không xóa nội dung đã nhập.
@@ -95,7 +125,7 @@ Tệp hiện chỉ được chọn trong bộ nhớ, chưa đọc hoặc phát. 
 
 Mục **Hiển thị** có bốn lựa chọn nền:
 
-- **Mặc định** — nền tối sẵn có với hai vệt sáng rất nhạt, thuần CSS.
+- **Mặc định** — nền đen hẳn, không hiệu ứng (`.minimal-studio` trong `app/globals.css`; bản ghi tô cùng màu ở `colors.background` trong `utils/renderScene.ts`).
 - **Kim loại nóng chảy**, **Sóng gradient**, **Ether lỏng** — ba nền WebGL lấy từ [React Bits](https://reactbits.dev), đã chỉnh bảng màu theo tông xanh rêu của giao diện.
 
 Ba nền động chỉ là lớp trang trí sau nội dung:
@@ -103,7 +133,7 @@ Ba nền động chỉ là lớp trang trí sau nội dung:
 - Chỉ tải mã khi được chọn, nên nền mặc định không phải trả phí cho `ogl` hay `three`.
 - Đặt `pointer-events: none` nên không chắn thao tác nào.
 - Tự tắt khi hệ điều hành bật giảm chuyển động, khi trình duyệt không dựng được WebGL 2, và trong lúc ghi hình để nhường GPU cho canvas.
-- **Không đi vào bản ghi.** Video xuất ra luôn dùng nền tối mặc định, vì bản ghi được vẽ riêng trên canvas 2D trong `utils/renderScene.ts`.
+- **Không đi vào bản ghi.** Video xuất ra luôn dùng nền đen mặc định, vì bản ghi được vẽ riêng trên canvas 2D trong `utils/renderScene.ts`.
 
 Muốn đổi tông màu nền thì sửa hằng số `palettes` trong `components/StudioBackground.tsx`.
 

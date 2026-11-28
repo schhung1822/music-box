@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, session, shell } =
 const path = require("node:path");
 const { startStaticServer } = require("./static-server.cjs");
 const { renderIcon, toBitmap } = require("./icon.cjs");
+const { createPhone } = require("./phone.cjs");
 
 // Các công tắc này phải đặt trước khi ứng dụng sẵn sàng.
 // Mục đích chính: ghi hình vẫn chạy đủ nhịp khi cửa sổ bị cửa sổ khác che hoặc mất tiêu điểm.
@@ -20,6 +21,11 @@ let window = null;
 let recording = false;
 let tray = null;
 let backgroundSince = 0;
+
+// Điện thoại giả của trang /phone: một cửa sổ dựng ẩn, báo trạng thái về giao diện qua "phone:state".
+const phone = createPhone(state => { if (window && !window.isDestroyed()) window.webContents.send("phone:state", state); });
+/** Chỉ nhận lệnh từ trang của chính ứng dụng, không nhận từ khung con hay trang lạ. */
+const fromApp = event => Boolean(window && event.sender === window.webContents && event.senderFrame?.url.startsWith(appUrl));
 
 const icon = (size, options) => nativeImage.createFromBitmap(toBitmap(renderIcon(size, options)), { width: size, height: size });
 
@@ -59,7 +65,7 @@ function leaveBackground() {
 function createWindow() {
   window = new BrowserWindow({
     width: 1360, height: 860, minWidth: 900, minHeight: 640,
-    backgroundColor: "#0b0d0c", title: "Khoảng lặng", show: false, autoHideMenuBar: true, icon: icon(256),
+    backgroundColor: "#000000", title: "Khoảng lặng", show: false, autoHideMenuBar: true, icon: icon(256),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
@@ -68,7 +74,8 @@ function createWindow() {
     },
   });
   window.once("ready-to-show", () => window?.show());
-  window.on("closed", () => { window = null; recording = false; if (tray) { tray.destroy(); tray = null; } });
+  // Điện thoại là một cửa sổ ẩn riêng; không đóng nó thì ứng dụng không bao giờ thoát.
+  window.on("closed", () => { window = null; recording = false; phone.close(); if (tray) { tray.destroy(); tray = null; } });
   window.on("minimize", () => {
     if (!recording) return;
     // Trong suốt trước rồi mới khôi phục, để cửa sổ không loé lên giữa chừng. Phải khôi phục sau khi Windows
@@ -89,6 +96,10 @@ function createWindow() {
   window.webContents.on("will-navigate", (event, url) => {
     if (new URL(url).origin !== origin) event.preventDefault();
   });
+  // Rời trang /phone bằng cách tải trang khác thì giao diện không kịp báo đóng, nên tự dọn ở đây. Tải lại /phone thì giữ.
+  window.webContents.on("did-navigate", (_event, url) => {
+    if (new URL(url).pathname.replace(/\/$/, "") !== "/phone") phone.close();
+  });
   void window.loadURL(appUrl);
 }
 
@@ -102,17 +113,41 @@ else {
   });
 
   ipcMain.on("recording:state", (event, active) => {
-    // Chỉ nhận từ trang của chính ứng dụng.
-    if (!window || event.sender !== window.webContents || !event.senderFrame?.url.startsWith(appUrl)) return;
+    if (!fromApp(event)) return;
     recording = active === true;
     // Ghi xong (hoặc lỗi) thì đưa cửa sổ về để người dùng thấy kết quả.
     if (!recording && tray) leaveBackground();
   });
 
+  ipcMain.handle("phone:open", (event, viewport) => (fromApp(event) ? phone.open(viewport) : null));
+  ipcMain.handle("phone:resize", (event, viewport) => (fromApp(event) ? phone.resize(viewport) : undefined));
+  ipcMain.handle("phone:navigate", (event, url) => (fromApp(event) ? phone.navigate(url) : false));
+  ipcMain.on("phone:command", (event, name) => { if (fromApp(event)) phone.command(name); });
+  ipcMain.on("phone:input", (event, input) => { if (fromApp(event)) phone.input(input); });
+  ipcMain.on("phone:text", (event, text) => { if (fromApp(event)) phone.text(text); });
+  ipcMain.on("phone:focus", event => { if (fromApp(event)) phone.focus(); });
+  ipcMain.on("phone:close", event => { if (fromApp(event)) phone.close(); });
+
   app.whenReady().then(async () => {
     if (!dev) Menu.setApplicationMenu(null);
-    // Ứng dụng không cần quyền nào của trình duyệt (camera, vị trí, thông báo…), chỉ cho phép toàn màn hình.
-    session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(permission === "fullscreen"));
+    // Ứng dụng không cần quyền nào của trình duyệt (camera, vị trí, thông báo…), chỉ cho phép toàn màn hình
+    // và cho chính cửa sổ này lấy hình của điện thoại giả.
+    session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
+      // getDisplayMedia hỏi quyền "media" với danh sách thiết bị rỗng; camera và micro (danh sách khác rỗng) vẫn bị từ chối.
+      const capture = Boolean(window) && contents === window.webContents && details.isMainFrame === true
+        && (permission === "display-capture" || (permission === "media" && Array.isArray(details.mediaTypes) && details.mediaTypes.length === 0));
+      callback(permission === "fullscreen" || capture);
+    });
+    // getDisplayMedia ở trang /phone không chia sẻ màn hình: nó nhận thẳng hình và tiếng của trang trong điện thoại giả.
+    // enableLocalEcho giữ tiếng vẫn phát ra loa trong lúc được thu.
+    session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+      const frame = phone.frame();
+      // So bằng mã khung chứ không so đối tượng: mỗi lần hỏi Electron có thể trả về một đối tượng WebFrameMain khác.
+      const top = window ? window.webContents.mainFrame : null;
+      const own = Boolean(top && request.frame && request.frame.frameTreeNodeId === top.frameTreeNodeId && request.frame.url.startsWith(appUrl));
+      if (!own || !frame) { try { callback({}); } catch { /* Từ chối: Electron ném lỗi khi không có luồng nào được trao. */ } return; }
+      callback(request.audioRequested ? { video: frame, audio: frame, enableLocalEcho: true } : { video: frame });
+    });
     const { url } = await startStaticServer(path.join(__dirname, "..", "desktop-web"));
     appUrl = url;
     createWindow();
